@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国商场美陈材料、制作工艺及价格查询数据库</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" title="返回材料库首页">
+        <div class="brand-mark">VM</div>
+        <div>
+          <h1 class="brand-title">中国商场美陈材料与工艺数据库</h1>
+          <div class="brand-sub">商业美陈 · 3D材质表现 · 工艺造价 · 离线专业版</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="mainNav" aria-label="主导航">
+        <button class="nav-tab active" data-tab="materials">材料库 <span class="nav-badge" id="navCountMaterials">0</span></button>
+        <button class="nav-tab" data-tab="combinations">材料搭配 <span class="nav-badge" id="navCountCombos">0</span></button>
+        <button class="nav-tab" data-tab="processes">工艺百科 <span class="nav-badge" id="navCountProcesses">0</span></button>
+        <button class="nav-tab" data-tab="cases">美陈案例 <span class="nav-badge" id="navCountCases">0</span></button>
+        <button class="nav-tab" data-tab="budget">预算计算器 <span class="nav-badge" id="navCountBudget">0</span></button>
+        <button class="nav-tab" data-tab="workspace">收藏与对比 <span class="nav-badge" id="navCountFav">0</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-dark btn-sm" id="btnAddMaterial">+ 新增材料</button>
+        <button class="btn btn-sm" id="btnBackup">备份 / 恢复</button>
+        <button class="btn btn-sm btn-icon" id="btnTheme" title="切换浅色/深色模式" aria-label="切换浅色/深色模式">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- ==================== 1. 材料库 ==================== -->
+    <section id="view-materials" class="tab-view">
+      <div class="kpi-strip" id="kpiStrip"></div>
+
+      <div class="cat-bar" id="categoryBar"></div>
+
+      <div class="toolbar-card">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="matSearch" class="input" placeholder="全局搜索：中文名、英文名、俗称别名、工艺、场景、消防要求、材质参数..." />
+          </div>
+
+          <div class="sort-group">
+            <select id="matSort" class="select" style="width:auto;min-width:155px;">
+              <option value="default">默认排序（有图优先）</option>
+              <option value="freq_desc">使用频率：高 → 低（经验评级）</option>
+              <option value="price_asc">价格：低 → 高（同单位）</option>
+              <option value="price_desc">价格：高 → 低（同单位）</option>
+              <option value="cost_asc">相对成本指数：低 → 高</option>
+              <option value="cost_desc">相对成本指数：高 → 低</option>
+              <option value="complexity_desc">制作难度：高 → 低</option>
+              <option value="durability_desc">耐久程度：高 → 低</option>
+            </select>
+
+            <button class="btn btn-sm" id="btnToggleFilters">高级筛选 ▸</button>
+            <button class="btn btn-sm" id="btnResetFilters">重置</button>
+
+            <div class="view-toggle" role="group" aria-label="视图切换">
+              <button class="view-btn active" data-view="grid">图片卡片</button>
+              <button class="view-btn" data-view="masonry">瀑布流</button>
+              <button class="view-btn" data-view="table">紧凑表格</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-grid collapsed" id="filterGrid">
+          <div class="filter-item">
+            <label for="fIndoor">室内 / 室外</label>
+            <select id="fIndoor" class="select">
+              <option value="">全部环境</option>
+              <option value="室内外通用">室内外通用</option>
+              <option value="室内">仅室内 / 室内为主</option>
+              <option value="室外">室外为主 / 仅室外</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fTexture">材料质感</label>
+            <select id="fTexture" class="select"><option value="">全部质感</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="fProcess">加工工艺关键词</label>
+            <select id="fProcess" class="select">
+              <option value="">全部工艺</option>
+              <option value="CNC">CNC雕刻</option>
+              <option value="激光">激光切割</option>
+              <option value="吸塑">吸塑/热弯</option>
+              <option value="翻模">玻璃钢翻模</option>
+              <option value="3D打印">3D打印</option>
+              <option value="焊接">焊接/折弯</option>
+              <option value="烤漆">烤漆/喷漆</option>
+              <option value="电镀">电镀/真空镀膜</option>
+              <option value="UV">UV打印/喷绘</option>
+              <option value="聚脲">聚脲硬化</option>
+              <option value="缝纫">缝纫/绷布/软包</option>
+              <option value="编织">竹编/藤编</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fScenario">使用场景</label>
+            <select id="fScenario" class="select"><option value="">全部场景</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="fUnit">计价单位（同单位比价）</label>
+            <select id="fUnit" class="select"><option value="">全部单位</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="fPriceType">价格数据来源类型</label>
+            <select id="fPriceType" class="select">
+              <option value="">全部价格类型</option>
+              <option value="公开报价">公开采购/政企报价</option>
+              <option value="电商参考">电商/批发参考</option>
+              <option value="行业经验估算">行业经验估算</option>
+              <option value="待询价">待询价</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fPriceMin">最低参考价（元）</label>
+            <input type="number" id="fPriceMin" class="input" placeholder="如 50" min="0" />
+          </div>
+          <div class="filter-item">
+            <label for="fPriceMax">最高参考价（元）</label>
+            <input type="number" id="fPriceMax" class="input" placeholder="如 500" min="0" />
+          </div>
+          <div class="filter-item">
+            <label for="fCost">相对成本等级（1-10）</label>
+            <select id="fCost" class="select">
+              <option value="">全部成本等级</option>
+              <option value="1-3">经济级（1-3级）</option>
+              <option value="4-6">常规中档（4-6级）</option>
+              <option value="7-8">中高定制（7-8级）</option>
+              <option value="9-10">高定大型（9-10级）</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fFreq">国内使用频率（经验评级）</label>
+            <select id="fFreq" class="select">
+              <option value="">全部频率</option>
+              <option value="5">★★★★★ 极高频常用</option>
+              <option value="4">★★★★☆ 高频主力</option>
+              <option value="3">★★★☆☆ 中频常规</option>
+              <option value="2">★★☆☆☆ 特色小众</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fComplexity">制作复杂度</label>
+            <select id="fComplexity" class="select">
+              <option value="">全部复杂度</option>
+              <option value="1">1级 · 极简即用</option>
+              <option value="2">2级 · 常规加工</option>
+              <option value="3">3级 · 中等工艺</option>
+              <option value="4">4级 · 复杂定制</option>
+              <option value="5">5级 · 高难集成</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fLeadTime">预计制作周期</label>
+            <select id="fLeadTime" class="select">
+              <option value="">全部周期</option>
+              <option value="fast">极速（1-3天）</option>
+              <option value="mid">常规（4-7天）</option>
+              <option value="long">定制（8-15天）</option>
+              <option value="xlong">大型工期（15天以上）</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fCycle">适用展示周期</label>
+            <select id="fCycle" class="select"><option value="">全部展示周期</option></select>
+          </div>
+          <div class="filter-item">
+            <label for="fImageStatus">实物图片状态</label>
+            <select id="fImageStatus" class="select">
+              <option value="">全部</option>
+              <option value="AI生成参考图（非实拍）">AI生成参考图（非实拍）</option>
+              <option value="独占参考图（来源待核验）">独占参考图（来源待核验）</option>
+              <option value="待补专属图片（已取消重复共用图）">待补专属图片</option>
+              <option value="待补专属图片">待补专属图片（未配图）</option>
+              <option value="已配实图">用户上传实拍图</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-toggles">
+          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">物理属性快筛：</span>
+          <button type="button" class="chip-toggle" id="togLuminous">发光材料</button>
+          <button type="button" class="chip-toggle" id="togTransparent">透明 / 半透</button>
+          <button type="button" class="chip-toggle" id="togSoft">柔软织物 / 软包</button>
+          <button type="button" class="chip-toggle active" id="togHasImg">只看有图片</button>
+        </div>
+      </div>
+
+      <div id="priceSortNotice" class="price-sort-notice" style="display:none;"></div>
+
+      <div class="results-bar">
+        <div id="resultsSummary"></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="pageSizeSelect" style="font-size:12px;color:var(--text-muted);">每页显示</label>
+          <select id="pageSizeSelect" class="select" style="width:auto;padding:4px 8px;">
+            <option value="24">24 条</option>
+            <option value="48" selected>48 条</option>
+            <option value="100">100 条</option>
+            <option value="500">全部</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="materialsContainer"></div>
+      <div class="pagination" id="materialsPagination"></div>
+    </section>
+
+    <!-- ==================== 2. 材料搭配库 ==================== -->
+    <section id="view-combinations" class="tab-view" style="display:none;">
+      <div class="toolbar-card">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="comboSearch" class="input" placeholder="搜索搭配方案：如 钢架、聚脲、羊羔绒、幻彩膜、竹编、户外、灯带..." />
+          </div>
+          <select id="comboCat" class="select" style="width:auto;min-width:150px;"><option value="">全部搭配类型</option></select>
+          <select id="comboCost" class="select" style="width:auto;min-width:150px;">
+            <option value="">全部成本等级</option>
+            <option value="1-4">经济实用（1-4级）</option>
+            <option value="5-7">主流中档（5-7级）</option>
+            <option value="8-10">高定大型（8-10级）</option>
+          </select>
+        </div>
+      </div>
+      <div class="results-bar" id="comboSummary"></div>
+      <div class="cards-grid" id="combosContainer"></div>
+    </section>
+
+    <!-- ==================== 3. 工艺百科 ==================== -->
+    <section id="view-processes" class="tab-view" style="display:none;">
+      <div class="toolbar-card">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="procSearch" class="input" placeholder="搜索工艺：CNC、激光、吸塑、电镀、聚脲、UV打印、烤漆、竹编..." />
+          </div>
+          <select id="procCat" class="select" style="width:auto;min-width:160px;"><option value="">全部工艺大类</option></select>
+        </div>
+      </div>
+      <div class="results-bar" id="procSummary"></div>
+      <div class="cards-grid" id="processesContainer"></div>
+    </section>
+
+    <!-- ==================== 4. 美陈案例库 ==================== -->
+    <section id="view-cases" class="tab-view" style="display:none;">
+      <div class="toolbar-card">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="caseSearch" class="input" placeholder="搜索主题或材料拆解：春节、圣诞、国潮、毛绒、中庭吊饰、降本方案..." />
+          </div>
+          <select id="caseTheme" class="select" style="width:auto;min-width:160px;"><option value="">全部 28 个美陈主题</option></select>
+        </div>
+      </div>
+      <div class="results-bar" id="caseSummary"></div>
+      <div class="cards-grid" id="casesContainer"></div>
+    </section>
+
+    <!-- ==================== 5. 项目预算计算器 ==================== -->
+    <section id="view-budget" class="tab-view" style="display:none;">
+      <div class="toolbar-card no-print">
+        <div class="toolbar-top" style="justify-content:space-between;">
+          <div>
+            <strong style="font-size:15px;">商业美陈项目预算与报价计算器</strong>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+              可从材料库一键加入，或手动添加自定义项；支持损耗率、加工、人工、安装、运输、拆除、管理、税费与利润率全项核算。
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnAddCustomBudget">+ 手动添加明细行</button>
+            <button class="btn btn-sm" id="btnExportCSV">导出 Excel/CSV 报价单</button>
+            <button class="btn btn-sm" id="btnPrintBudget">打印报价单</button>
+            <button class="btn btn-danger btn-sm" id="btnClearBudget">清空清单</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="budget-grid">
+        <div>
+          <div class="toolbar-card" style="margin-bottom:14px;">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="projName">项目名称</label>
+                <input type="text" id="projName" class="input" value="2026购物中心中庭美陈落地报价单" />
+              </div>
+              <div class="form-field">
+                <label for="projClient">甲方 / 商场名称</label>
+                <input type="text" id="projClient" class="input" placeholder="如：XX万象城 / 商业广场" />
+              </div>
+              <div class="form-field">
+                <label for="projDate">报价日期</label>
+                <input type="date" id="projDate" class="input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="budgetTable">
+              <thead>
+                <tr>
+                  <th>材料 / 项目名称</th>
+                  <th>规格与单位</th>
+                  <th>数量</th>
+                  <th>损耗%</th>
+                  <th>单价(元)</th>
+                  <th>加工费(元)</th>
+                  <th>人工费(元)</th>
+                  <th>小计(元)</th>
+                  <th class="no-print">操作</th>
+                </tr>
+              </thead>
+              <tbody id="budgetTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="summary-card">
+          <h3 style="margin:0 0 12px;font-size:15px;">项目费用汇总与对外报价</h3>
+          <div class="summary-row"><span>材料+损耗+加工+人工小计</span><strong id="sumDirect">¥0</strong></div>
+
+          <div style="margin:12px 0;display:grid;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label for="feeInstall" style="font-size:12.5px;">现场安装费用（元）</label>
+              <input type="number" id="feeInstall" class="num-input" value="0" min="0" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label for="feeTransport" style="font-size:12.5px;">物流与进场运输（元）</label>
+              <input type="number" id="feeTransport" class="num-input" value="0" min="0" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label for="feeDismantle" style="font-size:12.5px;">撤场拆除清运费（元）</label>
+              <input type="number" id="feeDismantle" class="num-input" value="0" min="0" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label for="rateMgmt" style="font-size:12.5px;">项目管理费率（%）</label>
+              <input type="number" id="rateMgmt" class="num-input" value="8" min="0" max="100" step="0.5" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label for="rateTax" style="font-size:12.5px;">税费率（%）</label>
+              <input type="number" id="rateTax" class="num-input" value="6" min="0" max="30" step="0.5" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label for="rateProfit" style="font-size:12.5px;">预期利润率（%）</label>
+              <input type="number" id="rateProfit" class="num-input" value="20" min="0" max="200" step="1" />
+            </div>
+          </div>
+
+          <div class="summary-row"><span>管理费</span><span id="sumMgmt">¥0</span></div>
+          <div class="summary-row"><span>项目总成本（未含利润/税）</span><strong id="sumCost">¥0</strong></div>
+          <div class="summary-row"><span>参考成本区间（±12%浮动）</span><span id="sumRange">¥0 - ¥0</span></div>
+          <div class="summary-row"><span>预期利润</span><span id="sumProfit">¥0</span></div>
+          <div class="summary-row"><span>税费</span><span id="sumTax">¥0</span></div>
+          <div class="summary-row summary-total"><span>建议对外含税报价</span><span id="sumQuote">¥0</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 收藏、对比与最近浏览 ==================== -->
+    <section id="view-workspace" class="tab-view" style="display:none;">
+      <div class="toolbar-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="font-size:15px;">材料横向对比（最多 4 项）</strong>
+            <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">在材料卡片点击「对比」即可加入</span>
+          </div>
+          <button class="btn btn-sm" id="btnClearCompare">清空对比</button>
+        </div>
+        <div id="compareContainer" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="toolbar-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:15px;">我的收藏材料</strong>
+          <span id="favCountText" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+        <div class="cards-grid" id="favContainer"></div>
+      </div>
+
+      <div class="toolbar-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:15px;">最近浏览记录</strong>
+          <button class="btn btn-sm" id="btnClearRecent">清空历史</button>
+        </div>
+        <div class="cards-grid" id="recentContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 通用详情弹窗 ==================== -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div id="modalBadges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;"></div>
+          <h2 id="modalTitle" style="margin:0;font-size:19px;"></h2>
+          <div id="modalSub" style="font-size:12.5px;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;" id="modalHeaderActions"></div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 新增 / 编辑材料弹窗 ==================== -->
+  <div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:780px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="editorTitle" style="margin:0;font-size:18px;">新增自定义材料</h2>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">保存至浏览器本地存储，可随时通过「备份 / 恢复」导出 JSON 长期留存</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseEditor">关闭 ✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="materialForm">
+          <input type="hidden" id="edId" />
+          <div class="form-grid">
+            <div class="form-field"><label>中文名称 *</label><input type="text" id="edNameZh" class="input" required /></div>
+            <div class="form-field"><label>英文名称</label><input type="text" id="edNameEn" class="input" /></div>
+            <div class="form-field"><label>行业俗称 / 别名</label><input type="text" id="edAliases" class="input" /></div>
+            <div class="form-field"><label>材料分类 *</label><select id="edCategory" class="select"></select></div>
+            <div class="form-field"><label>常见规格</label><input type="text" id="edSpecs" class="input" placeholder="如 1220×2440mm" /></div>
+            <div class="form-field"><label>常见厚度</label><input type="text" id="edThickness" class="input" placeholder="如 5-20mm" /></div>
+            <div class="form-field"><label>计价单位</label>
+              <select id="edUnit" class="select">
+                <option value="元/㎡">元/㎡</option><option value="元/张">元/张</option><option value="元/m">元/m</option>
+                <option value="元/件">元/件</option><option value="元/kg">元/kg</option><option value="元/m³">元/m³</option>
+              </select>
+            </div>
+            <div class="form-field"><label>最低参考价（数字）</label><input type="number" id="edPriceMin" class="input" placeholder="留空表示待询价" /></div>
+            <div class="form-field"><label>最高参考价（数字）</label><input type="number" id="edPriceMax" class="input" placeholder="留空表示待询价" /></div>
+            <div class="form-field"><label>加工成品参考价说明</label><input type="text" id="edProcessed" class="input" placeholder="如 120-260（含CNC雕刻）" /></div>
+            <div class="form-field"><label>相对成本等级 (1-10)</label><input type="number" id="edCostIndex" class="input" min="1" max="10" value="5" /></div>
+            <div class="form-field"><label>室内外适用性</label><input type="text" id="edIndoor" class="input" value="室内为主" /></div>
+            <div class="form-field"><label>预计制作周期</label><input type="text" id="edLeadTime" class="input" value="3-7天" /></div>
+            <div class="form-field"><label>报价来源 / 供应商备注</label><input type="text" id="edSource" class="input" placeholder="如 自有合作厂家报价" /></div>
+          </div>
+          <div class="form-field" style="margin-top:12px;">
+            <label>加工制作流程与表面工艺</label>
+            <textarea id="edProcess" class="textarea" placeholder="描述加工工艺、表面处理、安装注意事项..."></textarea>
+          </div>
+          <div class="form-field" style="margin-top:12px;">
+            <label>个人采购笔记 / 避坑记录</label>
+            <textarea id="edNotes" class="textarea" placeholder="记录常用供应商联系方式、实际大货损耗、打样反馈..."></textarea>
+          </div>
+          <div class="form-field" style="margin-top:12px;">
+            <label>上传本地实拍图片（可选，支持多选，自动转本地存储）</label>
+            <input type="file" id="edPhotoInput" class="input" accept="image/*" multiple />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+            <button type="button" class="btn" id="btnCancelEditor">取消</button>
+            <button type="submit" class="btn btn-primary">保存材料</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 备份 / 恢复弹窗 ==================== -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:600px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="margin:0;font-size:18px;">数据库本地备份与恢复</h2>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">支持导出全部自定义材料、价格修改、个人笔记、实拍图、收藏与预算清单</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseBackup">关闭 ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-section">
+          <h3>1. 导出完整 JSON 备份</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:0;">将当前浏览器中的全部自定义修改、价格覆盖、上传图片、收藏与预算单打包为 JSON 文件，方便跨电脑迁移。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnExportUserJSON">导出个人数据备份 (.json)</button>
+            <button class="btn" id="btnExportFullJSON">导出完整材料全库 (.json)</button>
+          </div>
+        </div>
+        <div class="detail-section">
+          <h3>2. 导入 JSON 备份恢复</h3>
+          <input type="file" id="importJsonFile" class="input" accept=".json,application/json" />
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">选择之前导出的个人备份 JSON 文件即可自动合并恢复。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 图片放大灯箱 ==================== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-controls">
+      <button class="btn btn-sm" id="lbPrev">← 上一张</button>
+      <button class="btn btn-sm" id="lbNext">下一张 →</button>
+      <button class="btn btn-sm" id="lbClose">关闭 ✕</button>
+    </div>
+    <img id="lbImg" src="" alt="" />
+    <div class="lightbox-bar">
+      <div id="lbTitle" style="font-weight:600;"></div>
+      <div id="lbSource" style="font-size:12px;color:#9ca3af;margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 离线本地数据脚本（零CORS，双击 index.html 即开即用） -->
+  <script src="data/materials.js"></script>
+  <script src="data/combinations.js"></script>
+  <script src="data/processes.js"></script>
+  <script src="data/cases.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

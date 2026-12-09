@@ -1,0 +1,34 @@
+{
+  "version": "2.0.0",
+  "updated_at": "2026-12-09",
+  "counts": {
+    "materials": 305,
+    "combinations": 52,
+    "processes": 32,
+    "cases": 28,
+    "local_webp_images": 56
+  },
+  "categories": [
+    "雕塑造型",
+    "广告板材",
+    "木工材料",
+    "金属材料",
+    "布艺材料",
+    "花艺材料",
+    "广告画面",
+    "纸艺材料",
+    "灯光材料",
+    "特殊材料",
+    "充气装置",
+    "互动装置",
+    "地面装饰",
+    "新型及小众材料"
+  ],
+  "how_to_extend": "编辑 data/materials.js（或网页内点击「+ 新增材料」后导出 JSON 备份）即可持续扩充材料与本地 WebP 图片。",
+  "image_provenance_version": "2.0",
+  "image_provenance_notes": {
+    "materials": "独立图片文件一图一材料；AI生成参考图、原数据库来源待核验图、待补图片分开标记。",
+    "processes": "每项工艺图片必须对应具体工艺；已配置来源图的记录包含source_url，缺图项不使用材料图冒充。",
+    "cases": "每项案例图片必须包含可追溯source_url；无法核验的主题保留为方案推演或待补实景图。"
+  }
+}
